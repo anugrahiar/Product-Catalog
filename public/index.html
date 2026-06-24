@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Catalog</title>
+
+   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e2;
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-logo {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: #1a1a1a;
+    }
+
+    .topbar-logo span { color: #6c63ff; }
+
+    .live-dot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .page-header { margin-bottom: 1.5rem; }
+    .page-header h1 { font-size: 24px; font-weight: 600; color: #1a1a1a; }
+    .page-header p { font-size: 14px; color: #888; margin-top: 4px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e5e5e2;
+      border-radius: 10px;
+      padding: 0.875rem 1rem;
+    }
+
+    .stat-card .label {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .value {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-wrap i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #aaa;
+      pointer-events: none;
+    }
+
+    .search-wrap input { padding-left: 34px; width: 100%; }
+
+    input[type="text"], select, button {
+      height: 38px;
+      border: 1px solid #e0e0dc;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #1a1a1a;
+      background: #fff;
+      padding: 0 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, select:focus { border-color: #6c63ff; }
+
+    button {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      padding: 0 14px;
+    }
+
+    button:hover { background: #f5f5f3; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: #6c63ff;
+      color: #fff;
+      border-color: #6c63ff;
+    }
+
+    .btn-primary:hover { background: #5a52e0; }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .product-card {
+      background: #fff;
+      border: 1px solid #e5e5e2;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .product-card:hover {
+      border-color: #c8c4ff;
+      transform: translateY(-1px);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .cat-Electronics  { background: #e8f0fe; color: #1a56db; }
+    .cat-Clothing     { background: #fce7f3; color: #9d174d; }
+    .cat-Books        { background: #ede9fe; color: #5b21b6; }
+    .cat-Home         { background: #d1fae5; color: #065f46; }
+    .cat-Sports       { background: #dcfce7; color: #166534; }
+    .cat-Toys         { background: #fef3c7; color: #92400e; }
+    .cat-Food         { background: #ffedd5; color: #9a3412; }
+    .cat-Beauty       { background: #f3f4f6; color: #374151; }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .product-price {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 10px;
+    }
+
+    .product-meta {
+      font-size: 12px;
+      color: #aaa;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1rem;
+      border-top: 1px solid #e5e5e2;
+    }
+
+    .page-info {
+      font-size: 13px;
+      color: #888;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 4rem 0;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .loading i {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 10px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty {
+      text-align: center;
+      padding: 4rem 0;
+      color: #aaa;
+    }
+
+    .empty i { font-size: 36px; display: block; margin-bottom: 12px; }
+
+    .error-box {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      font-size: 14px;
+      color: #c53030;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <div class="topbar-logo">Product<span>Catalog</span></div>
+    <div class="live-dot"><div class="dot"></div> Live</div>
+  </nav>
+
+  <div class="app">
+
+    <div class="page-header">
+      <h1>Browse Products</h1>
+      <p>200,000 products — paginated, filtered, always in sync</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="label">Total</div><div class="value" id="stat-total">—</div></div>
+      <div class="stat-card"><div class="label">Showing</div><div class="value" id="stat-showing">—</div></div>
+      <div class="stat-card"><div class="label">Page</div><div class="value" id="stat-page">1</div></div>
+      <div class="stat-card"><div class="label">Category</div><div class="value" id="stat-cat">All</div></div>
+    </div>
+
+    <div id="error-area"></div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input type="text" id="search-input" placeholder="Search by name…" oninput="onSearch(this.value)" />
+      </div>
+
+      <select id="cat-filter" onchange="onCategoryChange(this.value)">
+        <option value="">All categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Clothing">Clothing</option>
+        <option value="Books">Books</option>
+        <option value="Home">Home</option>
+        <option value="Sports">Sports</option>
+        <option value="Toys">Toys</option>
+        <option value="Food">Food</option>
+        <option value="Beauty">Beauty</option>
+      </select>
+
+      <select id="per-page" onchange="onLimitChange(this.value)">
+        <option value="12">12 / page</option>
+        <option value="24" selected>24 / page</option>
+        <option value="48">48 / page</option>
+      </select>
+
+      <button onclick="toggleSort()" id="sort-btn">
+        <i class="ti ti-sort-descending" id="sort-icon"></i>
+        <span id="sort-label">Newest first</span>
+      </button>
+    </div>
+
+    <div id="grid-area">
+      <div class="loading"><i class="ti ti-loader-2"></i>Loading products…</div>
+    </div>
+
+    <div class="pagination" id="pagination" style="display:none;">
+      <button id="btn-prev" onclick="goBack()" disabled>
+        <i class="ti ti-arrow-left"></i> Previous
+      </button>
+      <span class="page-info" id="page-info">Page 1</span>
+      <button id="btn-next" onclick="goNext()">
+        Next <i class="ti ti-arrow-right"></i>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:3000/api';
+
+    let currentCategory = '';
+    let currentSearch = '';
+    let limit = 24;
+    let pageNum = 1;
+    let sortDesc = true;
+    let cursorStack = [null];
+    let searchTimer = null;
+    let totalCount = null;
+
+   async function fetchProducts(cursor) {
+  let url = `/api/products?limit=${limit}`;
+  if (cursor)          url += `&cursor=${encodeURIComponent(cursor)}`;
+  if (currentCategory) url += `&category=${encodeURIComponent(currentCategory)}`;
+  if (currentSearch)   url += `&search=${encodeURIComponent(currentSearch)}`;  // ← ADD THIS
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Server error: ${res.status}`);
+  return res.json();
+}
+
+    async function loadPage(cursor) {
+      document.getElementById('grid-area').innerHTML =
+        '<div class="loading"><i class="ti ti-loader-2"></i>Loading…</div>';
+      document.getElementById('pagination').style.display = 'none';
+      document.getElementById('error-area').innerHTML = '';
+
+      try {
+        const result = await fetchProducts(cursor);
+        renderProducts(result.data, result.nextCursor, result.total);
+      } catch (err) {
+        document.getElementById('error-area').innerHTML =
+          `<div class="error-box"><i class="ti ti-alert-circle"></i> ${err.message} — is your backend running?</div>`;
+        document.getElementById('grid-area').innerHTML =
+          '<div class="empty"><i class="ti ti-plug-off"></i>Could not connect to API</div>';
+      }
+    }
+
+    function renderProducts(products, nextCursor, total) {
+      const area = document.getElementById('grid-area');
+
+      if (!products.length) {
+        area.innerHTML = '<div class="empty"><i class="ti ti-mood-empty"></i>No products found</div>';
+        document.getElementById('pagination').style.display = 'none';
+        return;
+      }
+
+      const cards = products.map(p => `
+        <div class="product-card">
+          <span class="cat-badge cat-${p.category}">${p.category}</span>
+          <div class="product-name">${p.name}</div>
+          <div class="product-price">₹${parseFloat(p.price).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+          <div class="product-meta">
+            <span><i class="ti ti-clock" style="font-size:12px;vertical-align:-1px"></i> ${formatDate(p.created_at)}</span>
+            <span>#${p.id}</span>
+          </div>
+        </div>
+      `).join('');
+
+      area.innerHTML = `<div class="product-grid">${cards}</div>`;
+
+      document.getElementById('stat-showing').textContent = products.length;
+      document.getElementById('stat-page').textContent = pageNum;
+      document.getElementById('stat-cat').textContent = currentCategory || 'All';
+       document.getElementById('stat-total').textContent = total ? total.toLocaleString('en-IN') : '—';  
+      document.getElementById('page-info').textContent = `Page ${pageNum}`;
+
+      document.getElementById('pagination').style.display = 'flex';
+      document.getElementById('btn-prev').disabled = pageNum <= 1;
+      document.getElementById('btn-next').disabled = !nextCursor;
+      window._nextCursor = nextCursor;
+    }
+
+    function formatDate(d) {
+      const diff = Math.floor((Date.now() - new Date(d)) / 86400000);
+      if (diff === 0) return 'Today';
+      if (diff === 1) return 'Yesterday';
+      if (diff < 7)  return `${diff}d ago`;
+      return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function reset() {
+      pageNum = 1;
+      cursorStack = [null];
+      loadPage(null);
+    }
+
+    function goNext() {
+      if (!window._nextCursor) return;
+      cursorStack.push(window._nextCursor);
+      pageNum++;
+      loadPage(window._nextCursor);
+    }
+
+    function goBack() {
+      if (cursorStack.length <= 1) return;
+      cursorStack.pop();
+      pageNum--;
+      loadPage(cursorStack[cursorStack.length - 1]);
+    }
+
+    function onCategoryChange(val) { currentCategory = val; reset(); }
+    function onLimitChange(val) { limit = parseInt(val); reset(); }
+
+    function onSearch(val) {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { currentSearch = val; reset(); }, 350);
+    }
+
+    function toggleSort() {
+      sortDesc = !sortDesc;
+      document.getElementById('sort-label').textContent = sortDesc ? 'Newest first' : 'Oldest first';
+      document.getElementById('sort-icon').className = sortDesc ? 'ti ti-sort-descending' : 'ti ti-sort-ascending';
+      reset();
+    }
+
+    loadPage(null);
+  </script>
+</body>
+</html>
